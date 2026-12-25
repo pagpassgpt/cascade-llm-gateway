@@ -1,0 +1,53 @@
+version: "2026-12-01"
+fallback:
+  input_per_million: 0.50
+  output_per_million: 1.50
+models:
+  - model: cascade-mock
+    provider: mock
+    input_per_million: 0.05
+    output_per_million: 0.15
+  - model: smart-default
+    provider: cascade
+    input_per_million: 0.15
+    output_per_million: 0.60
+  - model: fast-cheap
+    provider: cascade
+    input_per_million: 0.05
+    output_per_million: 0.15
+  - model: latency-optimized
+    provider: cascade
+    input_per_million: 0.15
+    output_per_million: 0.60
+  - model: gpt-4o-mini
+    provider: openai
+    input_per_million: 0.15
+    output_per_million: 0.60
+  - model: gpt-4o
+    provider: openai
+    input_per_million: 2.50
+    output_per_million: 10.00
+  - model: text-embedding-3-small
+    provider: openai
+    input_per_million: 0.02
+    output_per_million: 0.0
+  - model: claude-3-5-haiku-latest
+    provider: anthropic
+    input_per_million: 0.80
+    output_per_million: 4.00
+  - model: claude-3-5-sonnet-latest
+    provider: anthropic
+    input_per_million: 3.00
+    output_per_million: 15.00
+  - model: gemini-2.0-flash
+    provider: gemini
+    input_per_million: 0.10
+    output_per_million: 0.40
+  - model: gemini-1.5-flash
+    provider: gemini
+    input_per_million: 0.075
+    output_per_million: 0.30
+  - model: llama-3.1-8b-instant
+    provider: groq
+    input_per_million: 0.05
+    output_per_million: 0.08

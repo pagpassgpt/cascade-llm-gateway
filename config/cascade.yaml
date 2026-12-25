@@ -1,0 +1,175 @@
+providers:
+  - name: mock-primary
+    kind: mock
+    latency_ms: 25
+    ttft_ms: 12
+    tokens_per_second: 90
+    models: [cascade-mock, gpt-4o-mini, smart-default]
+  - name: mock-secondary
+    kind: mock
+    latency_ms: 35
+    ttft_ms: 18
+    tokens_per_second: 80
+    models: [cascade-mock, claude-haiku, smart-default]
+  - name: mock-tertiary
+    kind: mock
+    latency_ms: 45
+    ttft_ms: 22
+    tokens_per_second: 70
+    models: [cascade-mock, gemini-flash, smart-default]
+  - name: openai
+    kind: openai
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    models: [gpt-4o-mini, gpt-4o, text-embedding-3-small]
+  - name: anthropic
+    kind: anthropic
+    base_url: https://api.anthropic.com
+    api_key_env: ANTHROPIC_API_KEY
+    models: [claude-3-5-haiku-latest, claude-3-5-sonnet-latest]
+  - name: gemini
+    kind: gemini
+    base_url: https://generativelanguage.googleapis.com/v1beta
+    api_key_env: GEMINI_API_KEY
+    models: [gemini-2.0-flash, gemini-1.5-flash]
+  - name: groq
+    kind: openai_compat
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    models: [llama-3.1-8b-instant]
+
+routes:
+  - alias: smart-default
+    strategy: priority
+    hedge_enabled: true
+    hedge_ttft_ms: 350
+    cache_enabled: true
+    cache_ttl_seconds: 300
+    targets:
+      - provider: mock-primary
+        model: cascade-mock
+      - provider: mock-secondary
+        model: cascade-mock
+      - provider: mock-tertiary
+        model: cascade-mock
+  - alias: cascade-mock
+    strategy: priority
+    targets:
+      - provider: mock-primary
+        model: cascade-mock
+      - provider: mock-secondary
+        model: cascade-mock
+  - alias: gpt-4o-mini
+    strategy: priority
+    targets:
+      - provider: openai
+        model: gpt-4o-mini
+      - provider: mock-primary
+        model: cascade-mock
+  - alias: fast-cheap
+    strategy: cost
+    targets:
+      - provider: mock-tertiary
+        model: cascade-mock
+        cost_weight: 0.2
+      - provider: mock-secondary
+        model: cascade-mock
+        cost_weight: 0.5
+      - provider: mock-primary
+        model: cascade-mock
+        cost_weight: 1.0
+  - alias: latency-optimized
+    strategy: latency
+    hedge_enabled: true
+    hedge_ttft_ms: 250
+    targets:
+      - provider: mock-primary
+        model: cascade-mock
+      - provider: mock-secondary
+        model: cascade-mock
+      - provider: mock-tertiary
+        model: cascade-mock
+  - alias: bandit-adaptive
+    strategy: bandit
+    bandit_algorithm: thompson
+    targets:
+      - provider: mock-primary
+        model: cascade-mock
+        cost_weight: 1.0
+      - provider: mock-secondary
+        model: cascade-mock
+        cost_weight: 0.6
+      - provider: mock-tertiary
+        model: cascade-mock
+        cost_weight: 0.3
+  - alias: short-context
+    strategy: priority
+    targets:
+      - provider: mock-primary
+        model: cascade-mock
+        context_window: 80
+      - provider: mock-secondary
+        model: cascade-mock
+        context_window: 80
+
+teams:
+  - id: team_demo
+    name: Demo Team
+    rpm: 600
+    tpm: 500000
+    burst_rpm: 120
+    burst_tpm: 80000
+    soft_budget_usd: 25.0
+    hard_budget_usd: 50.0
+    allowed_models: ["*"]
+    demo_key: ck_demo_7f3a9c2e1b8d4f6a
+
+guardrails:
+  pii_redaction: true
+  pii_mode: redact
+  max_prompt_chars: 200000
+  max_tokens_cap: 8192
+  block_on_pii: false
+  injection_detection: true
+  injection_action: log
+
+bandit:
+  algorithm: thompson
+  decay: 0.98
+  prior_alpha: 1.0
+  prior_beta: 1.0
+  epsilon: 0.05
+  ucb_c: 1.2
+  explore_unseen: true
+  weight_success: 0.35
+  weight_quality: 0.30
+  weight_latency: 0.20
+  weight_cost: 0.15
+
+semantic_cache:
+  enabled: true
+  threshold: 0.92
+  capacity: 512
+  ttl_seconds: 300
+  dim: 64
+
+shadow:
+  max_inflight: 8
+  history: 100
+
+quality:
+  enabled: true
+  truncation_penalty: 0.35
+  refusal_penalty: 0.45
+  shadow_blend: 0.4
+
+circuit_breaker:
+  failure_threshold: 0.5
+  min_requests: 5
+  window_seconds: 30
+  recovery_timeout_seconds: 8
+  half_open_max_probes: 2
+  half_open_successes: 2
+
+cache_ttl_seconds: 300
+request_log_size: 250

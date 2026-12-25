@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#0b0d12"/>
+  <rect x="0" y="0" width="960" height="64" fill="#101522"/>
+  <text x="28" y="38" fill="#e8edf7" font-family="Segoe UI, sans-serif" font-size="22">Cascade <tspan fill="#7c9cff">Control Plane</tspan></text>
+  <text x="720" y="38" fill="#93a0b8" font-family="Segoe UI, sans-serif" font-size="13">/ui  ·  mock providers</text>
+  <g font-family="Segoe UI, sans-serif">
+    <rect x="24" y="88" width="216" height="92" rx="10" fill="#141824" stroke="#242b3d"/>
+    <text x="40" y="118" fill="#93a0b8" font-size="12">Teams / spend</text>
+    <text x="40" y="150" fill="#e8edf7" font-size="26">$1.84</text>
+    <rect x="256" y="88" width="216" height="92" rx="10" fill="#141824" stroke="#242b3d"/>
+    <text x="272" y="118" fill="#93a0b8" font-size="12">Circuits</text>
+    <text x="272" y="150" fill="#3dd68c" font-size="26">closed</text>
+    <rect x="488" y="88" width="216" height="92" rx="10" fill="#141824" stroke="#242b3d"/>
+    <text x="504" y="118" fill="#93a0b8" font-size="12">Bandit quality</text>
+    <text x="504" y="150" fill="#7c9cff" font-size="26">0.91</text>
+    <rect x="720" y="88" width="216" height="92" rx="10" fill="#141824" stroke="#242b3d"/>
+    <text x="736" y="118" fill="#93a0b8" font-size="12">Semantic guard</text>
+    <text x="736" y="150" fill="#f5c451" font-size="26">armed</text>
+    <rect x="24" y="200" width="560" height="300" rx="10" fill="#141824" stroke="#242b3d"/>
+    <text x="44" y="232" fill="#e8edf7" font-size="16">Recent requests</text>
+    <text x="44" y="268" fill="#93a0b8" font-size="13">req_8f2a  smart-default  mock-primary  200  cache miss</text>
+    <text x="44" y="296" fill="#93a0b8" font-size="13">req_8f2b  cascade-mock  semantic-cache  200  HIT</text>
+    <text x="44" y="324" fill="#93a0b8" font-size="13">req_8f2c  bandit-adaptive  mock-secondary  200  quality 0.94</text>
+    <text x="44" y="352" fill="#93a0b8" font-size="13">req_8f2d  smart-default  mock-primary  503  failover</text>
+    <text x="44" y="392" fill="#e8edf7" font-size="16">Chaos drill</text>
+    <rect x="44" y="412" width="180" height="36" rx="8" fill="#1c2333"/>
+    <text x="62" y="435" fill="#7c9cff" font-size="13">Send demo completion</text>
+    <rect x="236" y="412" width="180" height="36" rx="8" fill="#1c2333"/>
+    <text x="258" y="435" fill="#ff6b7a" font-size="13">Inject 503 primary</text>
+    <rect x="604" y="200" width="332" height="300" rx="10" fill="#141824" stroke="#242b3d"/>
+    <text x="624" y="232" fill="#e8edf7" font-size="16">Bandit arms</text>
+    <text x="624" y="272" fill="#93a0b8" font-size="13">mock-primary  mean 0.81  quality 0.93</text>
+    <text x="624" y="300" fill="#93a0b8" font-size="13">mock-secondary  mean 0.77  quality 0.90</text>
+    <text x="624" y="328" fill="#93a0b8" font-size="13">mock-tertiary  mean 0.74  quality 0.88</text>
+    <text x="624" y="372" fill="#e8edf7" font-size="16">Shadow agreement</text>
+    <text x="624" y="404" fill="#3dd68c" font-size="22">0.96</text>
+  </g>
+</svg>

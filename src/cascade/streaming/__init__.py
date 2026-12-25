@@ -1,0 +1,1 @@
+"""SSE parsing and encoding."""

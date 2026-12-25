@@ -1,0 +1,1 @@
+"""Multi-provider adapter layer."""

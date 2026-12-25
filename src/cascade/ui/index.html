@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cascade Control Plane</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #141824;
+      --line: #242b3d;
+      --text: #e8edf7;
+      --muted: #93a0b8;
+      --accent: #7c9cff;
+      --good: #3dd68c;
+      --warn: #f5c451;
+      --bad: #ff6b7a;
+      --chip: #1c2333;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      background: radial-gradient(1200px 600px at 10% -10%, #18203a 0%, var(--bg) 55%);
+      color: var(--text);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 { margin: 0; font-size: 22px; letter-spacing: 0.02em; }
+    h1 span { color: var(--accent); }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    main { padding: 22px 28px 40px; display: grid; gap: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .card {
+      background: color-mix(in srgb, var(--panel) 92%, black);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .value { font-size: 26px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--chip);
+      font-size: 12px;
+    }
+    .closed { color: var(--good); }
+    .half_open { color: var(--warn); }
+    .open { color: var(--bad); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select, button {
+      background: #0f1320;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    button { cursor: pointer; background: #1b2440; }
+    button.danger { background: #3a1b24; border-color: #6a2a38; }
+    button.good { background: #163226; border-color: #245c40; }
+    .muted { color: var(--muted); }
+    .two { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 14px; }
+    @media (max-width: 980px) {
+      .grid, .two { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Cascade <span>Control Plane</span></h1>
+      <div class="sub">Live provider health, budgets, failovers, and chaos drills</div>
+    </div>
+    <div class="row">
+      <input id="token" type="password" placeholder="Admin token" value="cascade-admin-dev-token" />
+      <button onclick="refresh()">Refresh</button>
+    </div>
+  </header>
+  <main>
+    <section class="grid">
+      <div class="card"><div class="label">Providers healthy</div><div class="value" id="healthy">—</div></div>
+      <div class="card"><div class="label">Open circuits</div><div class="value" id="openCircuits">—</div></div>
+      <div class="card"><div class="label">Demo spend</div><div class="value" id="spend">—</div></div>
+      <div class="card"><div class="label">Recent failovers</div><div class="value" id="failovers">—</div></div>
+      <div class="card"><div class="label">Semantic cache hits</div><div class="value" id="semanticHits">—</div></div>
+      <div class="card"><div class="label">Shadow comparisons</div><div class="value" id="shadowDone">—</div></div>
+      <div class="card"><div class="label">Singleflight coalesced</div><div class="value" id="coalesced">—</div></div>
+      <div class="card"><div class="label">Bandit pulls</div><div class="value" id="banditPulls">—</div></div>
+    </section>
+
+    <section class="two">
+      <div class="card">
+        <div class="label">Provider health & circuits</div>
+        <table>
+          <thead><tr><th>Provider</th><th>Health</th><th>Circuit</th><th>Failure rate</th></tr></thead>
+          <tbody id="providers"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="label">Chaos simulator</div>
+        <p class="muted">Force a provider to fail and watch Cascade fail over on the next request.</p>
+        <div class="row">
+          <select id="chaosProvider">
+            <option>mock-primary</option>
+            <option>mock-secondary</option>
+            <option>mock-tertiary</option>
+          </select>
+          <select id="chaosStatus">
+            <option value="503">503</option>
+            <option value="429">429</option>
+            <option value="500">500</option>
+            <option value="504">timeout/504</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="danger" onclick="injectChaos()">Inject failure</button>
+          <button onclick="dropStream()">Mid-stream drop</button>
+          <button onclick="recoverStream()">Mid-stream recovery drill</button>
+          <button class="good" onclick="clearChaos()">Clear chaos</button>
+          <button onclick="resetCircuits()">Reset circuits</button>
+        </div>
+        <p class="muted" id="chaosMsg"></p>
+        <div class="row" style="margin-top:8px">
+          <button onclick="fireDemo()">Send demo completion</button>
+        </div>
+        <pre id="demoOut" class="muted" style="white-space:pre-wrap"></pre>
+      </div>
+    </section>
+
+    <section class="two">
+      <div class="card">
+        <div class="label">Bandit arm posteriors</div>
+        <table>
+          <thead><tr><th>Arm</th><th>Mean</th><th>Quality</th><th>Pulls</th><th>Alpha</th><th>Beta</th><th>Latency EWMA</th></tr></thead>
+          <tbody id="banditArms"></tbody>
+        </table>
+        <p class="muted" id="banditMeta"></p>
+      </div>
+      <div class="card">
+        <div class="label">Semantic cache & shadow traffic</div>
+        <table>
+          <thead><tr><th>Signal</th><th>Value</th></tr></thead>
+          <tbody id="aiSignals"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="two">
+      <div class="card">
+        <div class="label">Team budgets</div>
+        <table>
+          <thead><tr><th>Team</th><th>Spent</th><th>Reserved</th><th>Hard budget</th><th>Utilization</th></tr></thead>
+          <tbody id="teams"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="label">Recent requests</div>
+        <table>
+          <thead><tr><th>Model</th><th>Provider</th><th>Failovers</th><th>Latency</th></tr></thead>
+          <tbody id="requests"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+    const tokenEl = document.getElementById("token");
+    function headers() {
+      return { "Authorization": "Bearer " + tokenEl.value, "Content-Type": "application/json" };
+    }
+    async function api(path, opts = {}) {
+      const res = await fetch(path, { ...opts, headers: { ...headers(), ...(opts.headers || {}) } });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+    function circuitFor(circuits, provider) {
+      return circuits.find(c => c.key.startsWith(provider + ":")) || { state: "closed", failure_rate: 0 };
+    }
+    async function refresh() {
+      const data = await api("/admin/status");
+      const providers = data.providers || {};
+      const names = Object.keys(providers);
+      const healthy = names.filter(n => providers[n]).length;
+      document.getElementById("healthy").textContent = healthy + " / " + names.length;
+      const open = (data.circuits || []).filter(c => c.state === "open").length;
+      document.getElementById("openCircuits").textContent = String(open);
+      const demo = (data.teams || [])[0];
+      document.getElementById("spend").textContent = demo ? ("$" + demo.spent_usd.toFixed(4)) : "—";
+      const reqs = data.recent_requests || [];
+      document.getElementById("failovers").textContent = String(reqs.reduce((a, r) => a + (r.failovers || 0), 0));
+      const semantic = data.semantic_cache || {};
+      const shadow = data.shadow || {};
+      const bandit = data.bandit || {};
+      const flight = data.singleflight || {};
+      document.getElementById("semanticHits").textContent = String(semantic.hits || 0);
+      document.getElementById("shadowDone").textContent = String(shadow.completed || 0);
+      document.getElementById("coalesced").textContent = String(flight.coalesced || 0);
+      document.getElementById("banditPulls").textContent = String(bandit.pulls || 0);
+      document.getElementById("banditArms").innerHTML = (bandit.arms || []).map(arm => `<tr>
+        <td>${arm.key}</td>
+        <td>${Number(arm.mean || 0).toFixed(3)}</td>
+        <td>${Number(arm.quality_mean || 0).toFixed(3)}</td>
+        <td>${arm.pulls || 0}</td>
+        <td>${Number(arm.alpha || 0).toFixed(2)}</td>
+        <td>${Number(arm.beta || 0).toFixed(2)}</td>
+        <td>${Math.round(arm.latency_ewma_ms || 0)} ms</td>
+      </tr>`).join("") || `<tr><td colspan="7" class="muted">No bandit observations yet. Route a request through bandit-adaptive.</td></tr>`;
+      document.getElementById("banditMeta").textContent = `algorithm ${bandit.algorithm || "thompson"} · regret ${(bandit.regret || 0).toFixed(3)}`;
+      document.getElementById("aiSignals").innerHTML = `
+        <tr><td>Semantic entries</td><td>${semantic.entries || 0}</td></tr>
+        <tr><td>Semantic hit / miss</td><td>${semantic.hits || 0} / ${semantic.misses || 0}</td></tr>
+        <tr><td>Semantic guard rejections</td><td>${semantic.guard_rejections || 0}</td></tr>
+        <tr><td>Semantic dollars saved</td><td>$${Number(semantic.saved_usd || 0).toFixed(6)}</td></tr>
+        <tr><td>Shadow launched / dropped</td><td>${shadow.launched || 0} / ${shadow.dropped || 0}</td></tr>
+        <tr><td>Shadow lexical / semantic</td><td>${Number(shadow.mean_lexical_similarity || 0).toFixed(3)} / ${Number(shadow.mean_semantic_similarity || 0).toFixed(3)}</td></tr>
+        <tr><td>Singleflight leaders</td><td>${flight.leaders || 0}</td></tr>`;
+      document.getElementById("providers").innerHTML = names.map(name => {
+        const c = circuitFor(data.circuits || [], name);
+        return `<tr>
+          <td>${name}</td>
+          <td>${providers[name] ? "up" : "down"}</td>
+          <td class="${c.state}">${c.state}</td>
+          <td>${((c.failure_rate || 0) * 100).toFixed(0)}%</td>
+        </tr>`;
+      }).join("");
+      document.getElementById("teams").innerHTML = (data.teams || []).map(t => `<tr>
+        <td>${t.name}</td>
+        <td>$${t.spent_usd.toFixed(4)}</td>
+        <td>$${t.reserved_usd.toFixed(4)}</td>
+        <td>$${t.hard_budget_usd.toFixed(2)}</td>
+        <td>${(t.utilization * 100).toFixed(1)}%</td>
+      </tr>`).join("");
+      document.getElementById("requests").innerHTML = reqs.slice(0, 12).map(r => `<tr>
+        <td>${r.model}</td>
+        <td>${r.provider}${r.cache ? " (cache)" : ""}</td>
+        <td>${r.failovers || 0}</td>
+        <td>${Math.round(r.latency_ms || 0)} ms</td>
+      </tr>`).join("");
+    }
+    async function injectChaos() {
+      const provider = document.getElementById("chaosProvider").value;
+      const status = Number(document.getElementById("chaosStatus").value);
+      await api("/admin/chaos", { method: "POST", body: JSON.stringify({ provider, enabled: true, force_status: status }) });
+      document.getElementById("chaosMsg").textContent = provider + " now returns " + status;
+      refresh();
+    }
+    async function dropStream() {
+      const provider = document.getElementById("chaosProvider").value;
+      await api("/admin/chaos", { method: "POST", body: JSON.stringify({ provider, enabled: true, midstream_drop_rate: 1, drop_after_tokens: 2 }) });
+      document.getElementById("chaosMsg").textContent = provider + " will drop mid-stream";
+    }
+    async function recoverStream() {
+      const provider = document.getElementById("chaosProvider").value;
+      await api("/admin/chaos", { method: "POST", body: JSON.stringify({ provider, enabled: true, midstream_drop_rate: 1, drop_after_tokens: 2 }) });
+      const res = await fetch("/v1/chat/completions", {
+        method: "POST",
+        headers: { "Authorization": "Bearer ck_demo_7f3a9c2e1b8d4f6a", "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "smart-default", messages: [{ role: "user", content: "recover this stream please now" }], stream: true })
+      });
+      const text = await res.text();
+      const recovered = text.includes("data: [DONE]") && !text.includes("\"error\"");
+      document.getElementById("chaosMsg").textContent = recovered
+        ? provider + " dropped mid-stream; Cascade continued the SSE response through [DONE]"
+        : provider + " mid-stream drill did not finish cleanly";
+      document.getElementById("demoOut").textContent = text.slice(-1200);
+      refresh();
+    }
+    async function clearChaos() {
+      await api("/admin/chaos", { method: "DELETE" });
+      document.getElementById("chaosMsg").textContent = "Chaos cleared";
+      refresh();
+    }
+    async function resetCircuits() {
+      await api("/admin/circuits/reset", { method: "POST", body: "{}" });
+      refresh();
+    }
+    async function fireDemo() {
+      const res = await fetch("/v1/chat/completions", {
+        method: "POST",
+        headers: { "Authorization": "Bearer ck_demo_7f3a9c2e1b8d4f6a", "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "smart-default", messages: [{ role: "user", content: "failover drill" }], temperature: 0 })
+      });
+      const body = await res.json();
+      document.getElementById("demoOut").textContent = JSON.stringify({
+        status: res.status,
+        provider: res.headers.get("X-Cascade-Provider"),
+        failovers: res.headers.get("X-Cascade-Failovers"),
+        content: body.choices ? body.choices[0].message.content : body
+      }, null, 2);
+      refresh();
+    }
+    refresh();
+    setInterval(refresh, 4000);
+  </script>
+</body>
+</html>

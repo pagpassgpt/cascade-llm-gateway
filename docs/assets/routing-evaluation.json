@@ -1,0 +1,70 @@
+{
+  "strategies": [
+    {
+      "strategy": "most_capable",
+      "accuracy": 0.933,
+      "total_cost": 12.00000000000001,
+      "p95_latency_ms": 962.3802922165698,
+      "success_rate": 1.0,
+      "cost_savings_vs_frontier": 0.0,
+      "correct": 933,
+      "successes": 1000,
+      "prompts": 1000
+    },
+    {
+      "strategy": "cheapest",
+      "accuracy": 0.736,
+      "total_cost": 0.40000000000000735,
+      "p95_latency_ms": 219.13094607182276,
+      "success_rate": 1.0,
+      "cost_savings_vs_frontier": 0.9666666666666661,
+      "correct": 736,
+      "successes": 1000,
+      "prompts": 1000
+    },
+    {
+      "strategy": "random",
+      "accuracy": 0.837,
+      "total_cost": 4.912099999999977,
+      "p95_latency_ms": 970.1464946025039,
+      "success_rate": 1.0,
+      "cost_savings_vs_frontier": 0.5906583333333356,
+      "correct": 837,
+      "successes": 1000,
+      "prompts": 1000
+    },
+    {
+      "strategy": "cost_aware",
+      "accuracy": 0.87,
+      "total_cost": 4.145599999999996,
+      "p95_latency_ms": 979.9416407848646,
+      "success_rate": 1.0,
+      "cost_savings_vs_frontier": 0.654533333333334,
+      "correct": 870,
+      "successes": 1000,
+      "prompts": 1000
+    },
+    {
+      "strategy": "thompson_sampling",
+      "accuracy": 0.801,
+      "total_cost": 2.7663999999999622,
+      "p95_latency_ms": 856.1391583426581,
+      "success_rate": 1.0,
+      "cost_savings_vs_frontier": 0.7694666666666701,
+      "correct": 801,
+      "successes": 1000,
+      "prompts": 1000
+    },
+    {
+      "strategy": "ucb1",
+      "accuracy": 0.816,
+      "total_cost": 5.15369999999995,
+      "p95_latency_ms": 905.6179604223561,
+      "success_rate": 1.0,
+      "cost_savings_vs_frontier": 0.5705250000000045,
+      "correct": 816,
+      "successes": 1000,
+      "prompts": 1000
+    }
+  ]
+}
