@@ -1,0 +1,55 @@
+{
+  "uid": "cascade-cost",
+  "title": "Cascade Team Cost and Token Analytics",
+  "tags": ["cascade", "cost"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {"from": "now-1h", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Team spend (USD)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [{"expr": "cascade_team_spend_usd", "legendFormat": "{{team}}", "refId": "A"}],
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "currencyUSD"}}
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Budget utilization",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [{"expr": "cascade_team_budget_utilization", "legendFormat": "{{team}}", "refId": "A"}],
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percentunit", "max": 1}}
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Tokens by team",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "targets": [{"expr": "sum by (team, direction) (rate(cascade_tokens_total[5m]))", "legendFormat": "{{team}} {{direction}}", "refId": "A"}],
+      "datasource": {"type": "prometheus", "uid": "prometheus"}
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Cache dollars saved",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "targets": [{"expr": "sum by (team) (cascade_cache_savings_usd_total)", "legendFormat": "{{team}}", "refId": "A"}],
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "currencyUSD"}}
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Budget rejections",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 16},
+      "targets": [{"expr": "sum by (team) (rate(cascade_budget_rejections_total[5m]))", "legendFormat": "{{team}}", "refId": "A"}],
+      "datasource": {"type": "prometheus", "uid": "prometheus"}
+    }
+  ]
+}

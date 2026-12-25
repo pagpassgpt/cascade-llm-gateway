@@ -1,0 +1,109 @@
+{
+  "uid": "cascade-ai-systems",
+  "title": "Cascade AI Systems",
+  "tags": ["cascade", "bandit", "cache", "shadow"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {"from": "now-30m", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Bandit arm posterior mean",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [{"expr": "cascade_bandit_arm_mean", "legendFormat": "{{arm}}", "refId": "A"}],
+      "datasource": {"type": "prometheus", "uid": "prometheus"}
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Bandit pulls and regret",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [
+        {"expr": "cascade_bandit_arm_pulls", "legendFormat": "pulls {{arm}}", "refId": "A"},
+        {"expr": "cascade_bandit_regret", "legendFormat": "regret", "refId": "B"}
+      ],
+      "datasource": {"type": "prometheus", "uid": "prometheus"}
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Semantic cache hits and savings",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "targets": [
+        {"expr": "sum(rate(cascade_semantic_cache_hits_total[5m]))", "legendFormat": "hits", "refId": "A"},
+        {"expr": "sum(rate(cascade_semantic_cache_savings_usd_total[5m]))", "legendFormat": "usd/s", "refId": "B"}
+      ],
+      "datasource": {"type": "prometheus", "uid": "prometheus"}
+    },
+    {
+      "id": 4,
+      "type": "heatmap",
+      "title": "Semantic similarity distribution",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "targets": [{"expr": "sum by (le) (rate(cascade_semantic_cache_similarity_bucket[5m]))", "legendFormat": "{{le}}", "refId": "A", "format": "heatmap"}],
+      "datasource": {"type": "prometheus", "uid": "prometheus"}
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Shadow divergence",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "targets": [
+        {"expr": "histogram_quantile(0.50, sum by (le, route) (rate(cascade_shadow_similarity_bucket[5m])))", "legendFormat": "similarity p50 {{route}}", "refId": "A"},
+        {"expr": "histogram_quantile(0.95, sum by (le, route) (rate(cascade_shadow_latency_delta_seconds_bucket[5m])))", "legendFormat": "latency delta p95 {{route}}", "refId": "B"}
+      ],
+      "datasource": {"type": "prometheus", "uid": "prometheus"}
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Mid-stream recoveries",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 16},
+      "targets": [{"expr": "sum(cascade_midstream_recoveries_total)", "refId": "A"}],
+      "datasource": {"type": "prometheus", "uid": "prometheus"}
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Singleflight coalesced",
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 16},
+      "targets": [{"expr": "sum(cascade_singleflight_coalesced_total)", "refId": "A"}],
+      "datasource": {"type": "prometheus", "uid": "prometheus"}
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Context compactions",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 20},
+      "targets": [{"expr": "sum(cascade_context_compactions_total)", "refId": "A"}],
+      "datasource": {"type": "prometheus", "uid": "prometheus"}
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "PII vault operations",
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 20},
+      "targets": [{"expr": "sum(cascade_pii_vault_total)", "refId": "A"}],
+      "datasource": {"type": "prometheus", "uid": "prometheus"}
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Bandit arm quality",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 24},
+      "targets": [{"expr": "cascade_bandit_arm_quality", "legendFormat": "{{arm}}", "refId": "A"}],
+      "datasource": {"type": "prometheus", "uid": "prometheus"}
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Semantic cache guard rejections",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 24},
+      "targets": [{"expr": "sum by (reason) (rate(cascade_semantic_cache_guard_rejections_total[5m]))", "legendFormat": "{{reason}}", "refId": "A"}],
+      "datasource": {"type": "prometheus", "uid": "prometheus"}
+    }
+  ]
+}
